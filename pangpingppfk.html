@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบรับออเดอร์ขนมปัง</title>
+    <style>
+        :root {
+            --primary-color: #f39c12;
+            --secondary-color: #d35400;
+            --bg-color: #fdf2e9;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: var(--secondary-color);
+        }
+
+        .order-form {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .sauce-options {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .summary-box {
+            background: #fff9f4;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ffe5d0;
+        }
+
+        .history-list {
+            list-style: none;
+            padding: 0;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+
+        .history-item {
+            background: #fff;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .total-highlight {
+            font-size: 1.2rem;
+            color: #e67e22;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍞 ร้านขนมปังปิ้ง</h1>
+    <p style="text-align: center;">แผ่นละ 5 บาท (เลือกซอสได้สูงสุด 2 อย่าง)</p>
+
+    <div class="order-form">
+        <div class="input-group">
+            <label>จำนวนขนมปัง (แผ่น):</label>
+            <input type="number" id="quantity" min="1" value="1">
+        </div>
+
+        <label>เลือกซอส (เลือกได้ 1-2 อย่าง):</label>
+        <div class="sauce-options">
+            <label><input type="checkbox" name="sauce" value="นมข้น+น้ำตาล"> ราดนมข้นหวาน+น้ำตาล</label>
+            <label><input type="checkbox" name="sauce" value="ช็อกโกแลต"> ราดซอสช็อกโกแลต</label>
+            <label><input type="checkbox" name="sauce" value="สตอเบอร์รี่"> ราดซอสสตอเบอร์รี่</label>
+        </div>
+        <p id="warning" style="color: red; font-size: 12px; display: none;">*กรุณาเลือกซอส 1 หรือ 2 อย่างเท่านั้น</p>
+        
+        <button class="btn" onclick="addOrder()" style="margin-top: 15px;">บันทึกการสั่งซื้อ</button>
+    </div>
+
+    <div class="summary-box">
+        <h2>📊 สรุปยอดขาย</h2>
+        <div class="total-highlight">ยอดขายรวมทั้งหมด: <span id="grandTotal">0</span> บาท</div>
+        <hr>
+        <p><strong>ประวัติการสั่งซื้อ:</strong></p>
+        <ul id="history" class="history-list">
+            </ul>
+    </div>
+</div>
+
+<script>
+    let grandTotal = 0;
+    const pricePerPiece = 5;
+
+    function addOrder() {
+        const qtyInput = document.getElementById('quantity');
+        const qty = parseInt(qtyInput.value);
+        const checkboxes = document.querySelectorAll('input[name="sauce"]:checked');
+        const warning = document.getElementById('warning');
+        
+        // ตรวจสอบเงื่อนไข
+        if (qty <= 0 || isNaN(qty)) {
+            alert("กรุณาระบุจำนวนแผ่นให้ถูกต้อง");
+            return;
+        }
+
+        if (checkboxes.length === 0 || checkboxes.length > 2) {
+            warning.style.display = 'block';
+            return;
+        } else {
+            warning.style.display = 'none';
+        }
+
+        // คำนวณราคา
+        const totalPrice = qty * pricePerPiece;
+        const selectedSauces = Array.from(checkboxes).map(cb => cb.value).join(" + ");
+
+        // อัปเดตยอดรวมทั้งหมด
+        grandTotal += totalPrice;
+        document.getElementById('grandTotal').innerText = grandTotal.toLocaleString();
+
+        // บันทึกประวัติ
+        const historyList = document.getElementById('history');
+        const listItem = document.createElement('li');
+        listItem.className = 'history-item';
+        listItem.innerHTML = `
+            <span>${qty} แผ่น (${selectedSauces})</span>
+            <strong>${totalPrice} บาท</strong>
+        `;
+        historyList.prepend(listItem);
+
+        // รีเซ็ตฟอร์ม
+        qtyInput.value = 1;
+        checkboxes.forEach(cb => cb.checked = false);
+    }
+</script>
+
+</body>
+</html>
